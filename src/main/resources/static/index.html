@@ -1,0 +1,79 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AI Interview Assistant</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #eef2ff;
+            text-align: center;
+            padding: 40px;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            max-width: 600px;
+            margin: auto;
+            border-radius: 12px;
+        }
+        button {
+            padding: 12px 25px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        textarea {
+            width: 90%;
+            height: 120px;
+            margin: 15px;
+            padding: 10px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>AI Interview Assistant</h1>
+
+    <h3>Interview Questions</h3>
+    <button onclick="getQuestions()">Get Questions</button>
+    <p id="questions"></p>
+
+    <h3>Submit Your Answer</h3>
+    <textarea id="answer" placeholder="Write your answer here..."></textarea>
+    <br>
+    <button onclick="evaluateAnswer()">Evaluate Answer</button>
+
+    <h3 id="result"></h3>
+</div>
+
+<script>
+    async function getQuestions() {
+        const response = await fetch('/api/interview/questions');
+        const data = await response.json();
+
+        document.getElementById('questions').innerHTML =
+            data.map(q => `<p>${q}</p>`).join('');
+    }
+
+    async function evaluateAnswer() {
+        const answer = document.getElementById('answer').value;
+
+        const response = await fetch('/api/interview/evaluate', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'text/plain'
+            },
+            body: answer
+        });
+
+        const data = await response.json();
+
+        document.getElementById('result').innerHTML =
+            'Score: ' + data.score + '/100<br>' + data.feedback;
+    }
+</script>
+</body>
+</html>
